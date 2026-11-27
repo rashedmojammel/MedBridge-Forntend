@@ -35,8 +35,6 @@ export function useCreateOrder() {
     },
   });
 }
-
-/** Pharmacist marks a paid order as fulfilled (physically handed over). */
 export function useFulfillOrder() {
   const queryClient = useQueryClient();
   return useMutation({
