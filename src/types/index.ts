@@ -1,5 +1,3 @@
-import { OrderItem } from "@/hooks/useOrders";
-
 export type UserRole = 'ADMIN' | 'DOCTOR' | 'CHW' | 'PATIENT' | 'PHARMACIST' | 'STAFF';
 export type TriageStatus = 'CRITICAL' | 'NON_CRITICAL';
 export type ConsultationStatus = 'SCHEDULED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
@@ -7,6 +5,7 @@ export type PrescriptionStatus = 'ACTIVE' | 'COMPLETED' | 'CANCELLED';
 export type AppointmentStatus = 'SCHEDULED' | 'COMPLETED' | 'CANCELLED';
 export type TreatmentPlanStatus = 'ACTIVE' | 'COMPLETED';
 export type FulfillmentStatus = 'UNFULFILLED' | 'FULFILLED';
+export type OrderStatus = 'PENDING' | 'PAID' | 'FAILED' | 'CANCELLED';
 
 export type NotificationType =
   | 'EMERGENCY_ALERT'
@@ -111,6 +110,7 @@ export interface CreatePatientResult {
   patient: Patient;
   credentials: PatientCredentials;
 }
+
 export interface VitalSigns {
   id: number;
   patient?: Patient;
@@ -174,9 +174,27 @@ export interface Medicine {
   therapeuticClass?: string;
   isAvailable: boolean;
   price: string;
-  imageUrl?: string;
+  imageUrl?: string | null;
   inventory?: MedicineInventory;
 }
+
+export interface MedicineInventory {
+  id: number;
+  medicine?: Medicine;
+  stockQty: number;
+  threshold: number;
+  updatedAt?: string;
+}
+
+/* ---------- Orders ---------- */
+
+export interface OrderItem {
+  id: number;
+  medicine: Medicine;
+  quantity: number;
+  unitPrice: string;
+}
+
 export interface Order {
   id: number;
   patient?: Patient;
@@ -189,13 +207,15 @@ export interface Order {
   createdAt: string;
   updatedAt?: string;
 }
-export interface MedicineInventory {
-  id: number;
-  medicine?: Medicine;
-  stockQty: number;
-  threshold: number;
-  updatedAt?: string;
+
+export interface CreateOrderResult {
+  orderId: number;
+  tranId: string;
+  /** Payment gateway URL the patient is redirected to. */
+  paymentUrl: string;
 }
+
+/* ---------- Prescriptions ---------- */
 
 export interface PrescriptionItem {
   id: number;

@@ -2,6 +2,8 @@ import api, { unwrap } from '@/lib/api';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Order, OrderStatus, CreateOrderResult } from '@/types';
 
+export type { Order, OrderStatus, OrderItem, CreateOrderResult } from '@/types';
+
 export interface OrderItemInput {
   medicineId: number;
   quantity: number;
