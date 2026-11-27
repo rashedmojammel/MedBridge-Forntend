@@ -3,6 +3,7 @@
 import { useLocale } from 'next-intl';
 import {
   dateTile,
+  formatCurrency,
   formatDate,
   formatDateTime,
   formatNumber,
@@ -25,7 +26,7 @@ export function useFormat() {
     tile: (iso?: string) => dateTile(iso, locale),
     relative: (iso?: string) => timeAgo(iso, locale),
     num: (value?: number | null) => formatNumber(value, locale),
-    
+    currency: (value?: number | null) => formatCurrency(value, locale),
     digits: (value?: string | number | null) => localizeDigits(value, locale),
   };
 }

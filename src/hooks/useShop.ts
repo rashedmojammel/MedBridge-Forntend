@@ -9,6 +9,7 @@ export interface CatalogueMedicine {
   dosageForm: string;
   price: string;
   isAvailable: boolean;
+  imageUrl?: string | null;
   inventory?: { stockQty: number };
 }
 
@@ -35,7 +36,6 @@ export function useMedicineCatalogue(filters: CatalogueFilters) {
   });
 }
 export interface MedicineDetail extends CatalogueMedicine {
-  imageUrl?: string;
   manufacturer?: string;
   description?: string;
 }

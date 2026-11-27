@@ -27,6 +27,7 @@ import { useMedicineCatalogue, CatalogueMedicine } from '@/hooks/useShop';
 import { useCreateOrder } from '@/hooks/useOrders';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useFormat } from '@/hooks/useFormat';
+import { fileUrl } from '@/lib/utils';
 
 /* -------------------------------------------------------------------------- */
 /*  Types & constants                                                         */
@@ -164,17 +165,21 @@ const MedicineCard = memo(function MedicineCard({
   const t = useTranslations('shop');
   const { icon: FormIcon, gradient } = getFormStyle(m.dosageForm);
   const showPrice = Number(m.price) > 0;
+  const [failedImage, setFailedImage] = useState<string | null>(null);
+  const imageUrl = m.imageUrl ? fileUrl(m.imageUrl) : undefined;
+  const showImage = imageUrl && failedImage !== imageUrl;
 
   return (
     <article className="group relative flex h-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white transition-shadow focus-within:ring-2 focus-within:ring-blue-500 hover:border-blue-300 hover:shadow-md">
       <div className="h-32 overflow-hidden bg-slate-100">
-        {m.imageUrl ? (
+        {showImage ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={m.imageUrl}
+            src={imageUrl}
             alt=""
             loading="lazy"
             className="h-full w-full object-cover"
+            onError={() => setFailedImage(imageUrl ?? null)}
           />
         ) : (
           <div
@@ -321,7 +326,7 @@ export default function ShopPage() {
   const createOrder = useCreateOrder();
 
   const formatPrice = useCallback<PriceFormatter>(
-    (value) => (f.currency ? f.currency(value) : `৳${value.toFixed(2)}`),
+    (value) => f.currency(value),
     [f],
   );
 

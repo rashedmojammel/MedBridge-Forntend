@@ -40,7 +40,7 @@ export default function PharmacistOrdersPage() {
   const { data: orders, isLoading } = useAllOrders(tab === 'ALL' ? undefined : tab);
   const fulfillOrder = useFulfillOrder();
 
-  const formatPrice = (price: number) => (f.currency ? f.currency(price) : `৳${price.toFixed(2)}`);
+  const formatPrice = (price: number) => f.currency(price);
 
   const handleFulfill = (orderId: number) => {
     fulfillOrder.mutate(orderId, {

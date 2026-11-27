@@ -212,7 +212,7 @@ export interface CreateOrderResult {
   orderId: number;
   tranId: string;
   /** Payment gateway URL the patient is redirected to. */
-  paymentUrl: string;
+  gatewayUrl: string;
 }
 
 /* ---------- Prescriptions ---------- */

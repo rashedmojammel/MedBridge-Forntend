@@ -36,16 +36,19 @@ export default function Alert({
   children,
   action,
   className,
+  role,
 }: {
   tone?: Tone;
   title?: string;
   children?: React.ReactNode;
   action?: React.ReactNode;
   className?: string;
+  role?: React.AriaRole;
 }) {
   const { bg, border, text, Icon } = CONFIG[tone];
   return (
     <div
+      role={role}
       className={cn('flex items-start gap-3 border-l-4 p-4', bg, border, text, className)}
     >
       <Icon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />

@@ -91,6 +91,18 @@ export function formatNumber(
   return new Intl.NumberFormat(INTL_DATE_LOCALE[locale]).format(value);
 }
 
+export function formatCurrency(
+  value?: number | null,
+  locale: Locale = defaultLocale,
+): string {
+  if (value === null || value === undefined || Number.isNaN(value)) return '—';
+  return new Intl.NumberFormat(INTL_DATE_LOCALE[locale], {
+    style: 'currency',
+    currency: 'BDT',
+    currencyDisplay: 'narrowSymbol',
+  }).format(value);
+}
+
 const BENGALI_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
 
 

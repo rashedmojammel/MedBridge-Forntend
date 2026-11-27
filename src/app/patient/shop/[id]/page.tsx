@@ -24,6 +24,7 @@ import EmptyState from '@/components/ui/EmptyState';
 import { useMedicine } from '@/hooks/useShop';
 import { useCreateOrder } from '@/hooks/useOrders';
 import { useFormat } from '@/hooks/useFormat';
+import { fileUrl } from '@/lib/utils';
 
 const formStyle = (dosageForm?: string) => {
   switch (dosageForm) {
@@ -71,12 +72,12 @@ export default function MedicineDetailPage() {
 
   const [quantity, setQuantity] = useState(1);
   const [error, setError] = useState<string | null>(null);
+  const [failedImage, setFailedImage] = useState<string | null>(null);
   const createOrder = useCreateOrder();
 
   const { icon: FormIcon, gradient } = formStyle(medicine?.dosageForm);
 
-  const formatPrice = (price: number) =>
-    f.currency ? f.currency(price) : `৳${price.toFixed(2)}`;
+  const formatPrice = (price: number) => f.currency(price);
 
   const lineTotal = useMemo(
     () => (medicine ? Number(medicine.price) * quantity : 0),
@@ -123,6 +124,9 @@ export default function MedicineDetailPage() {
     );
   }
 
+  const imageUrl = medicine.imageUrl ? fileUrl(medicine.imageUrl) : undefined;
+  const showImage = imageUrl && failedImage !== imageUrl;
+
   return (
     <div className="mx-auto max-w-4xl px-4 py-10">
       <button
@@ -136,12 +140,13 @@ export default function MedicineDetailPage() {
       <div className="grid gap-8 md:grid-cols-2">
         <Card className="overflow-hidden p-0">
           <div className="flex h-48 items-center justify-center overflow-hidden bg-slate-100">
-            {medicine.imageUrl ? (
+            {showImage ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
-                src={medicine.imageUrl}
+                src={imageUrl}
                 alt={medicine.brandName}
                 className="h-full w-full object-cover"
+                onError={() => setFailedImage(imageUrl ?? null)}
               />
             ) : (
               <div
@@ -174,9 +179,9 @@ export default function MedicineDetailPage() {
           </div>
 
           <div className="mt-3 flex flex-wrap gap-2">
-            <Badge tone="slate">{t(`forms.${medicine.dosageForm}`)}</Badge>
+            <Badge tone="gray">{t(`forms.${medicine.dosageForm}`)}</Badge>
             {medicine.manufacturer && (
-              <Badge tone="slate">{medicine.manufacturer}</Badge>
+              <Badge tone="gray">{medicine.manufacturer}</Badge>
             )}
           </div>
 
