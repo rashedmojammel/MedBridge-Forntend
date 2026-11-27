@@ -1,9 +1,13 @@
+import { OrderItem } from "@/hooks/useOrders";
+
 export type UserRole = 'ADMIN' | 'DOCTOR' | 'CHW' | 'PATIENT' | 'PHARMACIST' | 'STAFF';
 export type TriageStatus = 'CRITICAL' | 'NON_CRITICAL';
 export type ConsultationStatus = 'SCHEDULED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
 export type PrescriptionStatus = 'ACTIVE' | 'COMPLETED' | 'CANCELLED';
 export type AppointmentStatus = 'SCHEDULED' | 'COMPLETED' | 'CANCELLED';
 export type TreatmentPlanStatus = 'ACTIVE' | 'COMPLETED';
+export type FulfillmentStatus = 'UNFULFILLED' | 'FULFILLED';
+
 export type NotificationType =
   | 'EMERGENCY_ALERT'
   | 'PRESCRIPTION_READY'
@@ -169,9 +173,22 @@ export interface Medicine {
   strength: string;
   therapeuticClass?: string;
   isAvailable: boolean;
+  price: string;
+  imageUrl?: string;
   inventory?: MedicineInventory;
 }
-
+export interface Order {
+  id: number;
+  patient?: Patient;
+  totalAmount: string;
+  status: OrderStatus;
+  fulfillmentStatus: FulfillmentStatus;
+  fulfilledAt?: string | null;
+  tranId: string;
+  items?: OrderItem[];
+  createdAt: string;
+  updatedAt?: string;
+}
 export interface MedicineInventory {
   id: number;
   medicine?: Medicine;

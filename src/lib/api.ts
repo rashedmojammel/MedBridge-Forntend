@@ -10,6 +10,15 @@ const api = axios.create({
 api.interceptors.request.use((config) => {
   const token = getToken();
   if (token) config.headers.Authorization = `Bearer ${token}`;
+
+  // The instance-wide JSON Content-Type above makes axios serialise a FormData
+  // body to JSON (transformRequest), so multer never receives a file and the
+  // upload fails with 400 "No file uploaded". Drop the header for FormData
+  // bodies so the browser sets multipart/form-data with a boundary.
+  if (typeof FormData !== 'undefined' && config.data instanceof FormData) {
+    config.headers.delete('Content-Type');
+  }
+
   return config;
 });
 

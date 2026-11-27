@@ -15,8 +15,10 @@ import Modal from '@/components/ui/Modal';
 import { useToast } from '@/components/ui/Toast';
 import { useCreateMedicine } from '@/hooks/useMedicines';
 import { DOSAGE_FORMS } from '@/components/shared/MedicineCatalogue';
+// import ImageUpload from '@/components/shared/ImageUpload';
 import { apiError } from '@/lib/api';
 import type { Medicine } from '@/types';
+import ImageUpload from './ImageUpload';
 
 export default function MedicineForm({ backHref }: { backHref: string }) {
   const router = useRouter();
@@ -36,15 +38,19 @@ export default function MedicineForm({ backHref }: { backHref: string }) {
     isAvailable: true,
     stockQty: '0',
     threshold: '10',
+    price: '',
+    imageUrl: '',
   });
   const [alternatives, setAlternatives] = useState<Medicine[]>([]);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [uploading, setUploading] = useState(false);
 
   const set = (key: keyof typeof form, value: string | boolean) =>
     setForm((f) => ({ ...f, [key]: value }));
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (uploading) return;
     if (!form.brandName.trim() || !form.genericName.trim() || !form.strength.trim()) {
       return toast(t('vRequired'), 'error');
     }
@@ -58,10 +64,12 @@ export default function MedicineForm({ backHref }: { backHref: string }) {
         isAvailable: form.isAvailable,
         stockQty: Number(form.stockQty) || 0,
         threshold: Number(form.threshold) || 0,
+        price: Number(form.price) || 0,
         ...(form.manufacturer.trim() ? { manufacturer: form.manufacturer.trim() } : {}),
         ...(form.therapeuticClass.trim()
           ? { therapeuticClass: form.therapeuticClass.trim() }
           : {}),
+        ...(form.imageUrl ? { imageUrl: form.imageUrl } : {}),
         ...(alternatives.length
           ? { alternativeIds: alternatives.map((m) => m.id) }
           : {}),
@@ -76,11 +84,9 @@ export default function MedicineForm({ backHref }: { backHref: string }) {
     );
   };
 
-  
   return (
     <form onSubmit={submit}>
       <PageHeader title={t('addTitle')} subtitle={t('addSubtitle')} />
-
 
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
@@ -107,7 +113,6 @@ export default function MedicineForm({ backHref }: { backHref: string }) {
                 value={form.dosageForm}
                 onChange={(e) => set('dosageForm', e.target.value)}
               >
-
                 {DOSAGE_FORMS.map((d) => (
                   <option key={d} value={d}>
                     {tf.has(d) ? tf(d) : d}
@@ -136,10 +141,19 @@ export default function MedicineForm({ backHref }: { backHref: string }) {
             </div>
           </Card>
 
-
           <Card>
-            <CardHeader title={t('openingInventory')} />
-            <div className="grid gap-4 sm:grid-cols-2">
+            <CardHeader title={t('pricingAndInventory')} />
+            <div className="grid gap-4 sm:grid-cols-3">
+              <Input
+                label={t('price')}
+                type="number"
+                min={0}
+                step="0.01"
+                hint={t('priceHint')}
+                placeholder="0.00"
+                value={form.price}
+                onChange={(e) => set('price', e.target.value)}
+              />
               <Input
                 label={t('stockQty')}
                 type="number"
@@ -156,11 +170,21 @@ export default function MedicineForm({ backHref }: { backHref: string }) {
                 onChange={(e) => set('threshold', e.target.value)}
               />
             </div>
+
+            <div className="mt-4">
+              <ImageUpload
+                label={t('image')}
+                alt={form.brandName}
+                value={form.imageUrl}
+                onChange={(url) => set('imageUrl', url)}
+                onUploadingChange={setUploading}
+              />
+            </div>
+
             <Alert tone="info" className="mt-4 rounded-lg">
               {t('thresholdNote')}
             </Alert>
           </Card>
-
 
           <Card>
             <CardHeader
@@ -208,7 +232,6 @@ export default function MedicineForm({ backHref }: { backHref: string }) {
           </Card>
         </div>
 
-
         <div className="space-y-4">
           <Card>
             <CardHeader title={t('availability')} />
@@ -230,9 +253,13 @@ export default function MedicineForm({ backHref }: { backHref: string }) {
             </label>
           </Card>
 
-
           <Card>
-            <Button type="submit" fullWidth loading={create.isPending}>
+            <Button
+              type="submit"
+              fullWidth
+              loading={create.isPending}
+              disabled={uploading}
+            >
               <Save className="h-4 w-4" aria-hidden />
               {t('addToCatalogue')}
             </Button>

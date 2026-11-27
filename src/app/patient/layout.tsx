@@ -1,6 +1,15 @@
 'use client';
 
-import { BookHeart, CalendarDays, LayoutDashboard, MessageSquare, Pill, Search } from 'lucide-react';
+import {
+  BookHeart,
+  CalendarDays,
+  ClipboardList,
+  LayoutDashboard,
+  MessageSquare,
+  Pill,
+  Search,
+  ShoppingCart,
+} from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import RoleShell from '@/components/layout/RoleShell';
 
@@ -15,6 +24,8 @@ const NAV = [
   { href: '/patient/appointments', key: 'appointments', icon: CalendarDays },
   { href: '/patient/consultation', key: 'consultations', icon: MessageSquare },
   { href: '/patient/medicines', key: 'medicines', icon: Search },
+  { href: '/patient/shop', key: 'shop', icon: ShoppingCart },
+  { href: '/patient/orders', key: 'orders', icon: ClipboardList },
 ] as const;
 
 export default function PatientLayout({ children }: { children: React.ReactNode }) {

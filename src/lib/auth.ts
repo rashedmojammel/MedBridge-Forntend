@@ -4,7 +4,7 @@ import type { User, UserRole } from '@/types';
 const TOKEN_KEY = 'medbridge_token';
 const USER_KEY = 'medbridge_user';
 
-const COOKIE_OPTS = { expires: 1, sameSite: 'strict' as const, path: '/' };
+const COOKIE_OPTS = { expires: 1, sameSite: 'lax' as const, path: '/' };
 
 export function saveToken(token: string) {
   Cookies.set(TOKEN_KEY, token, COOKIE_OPTS);
@@ -37,7 +37,6 @@ export function isLoggedIn(): boolean {
   return Boolean(getToken());
 }
 
-/** Where each role lands after login. Used by the login page and middleware. */
 export const DASHBOARD_BY_ROLE: Record<UserRole, string> = {
   ADMIN: '/admin/dashboard',
   DOCTOR: '/doctor/dashboard',
