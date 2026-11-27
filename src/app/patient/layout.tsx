@@ -13,10 +13,7 @@ import {
 import { useTranslations } from 'next-intl';
 import RoleShell from '@/components/layout/RoleShell';
 
-/**
- * Carries the message key rather than the label - `useTranslations` is a hook
- * and cannot run at module scope, so the copy is resolved in the component.
- */
+
 const NAV = [
   { href: '/patient/dashboard', key: 'dashboard', icon: LayoutDashboard },
   { href: '/patient/prescriptions', key: 'prescriptions', icon: Pill },
