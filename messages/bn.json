@@ -86,7 +86,23 @@
       "DECLINED": "প্রত্যাখ্যাত",
       "DISPENSED": "সরবরাহ করা হয়েছে",
       "PARTIALLY_DISPENSED": "আংশিক সরবরাহ",
-      "ACKNOWLEDGED": "প্রাপ্তি স্বীকার"
+      "ACKNOWLEDGED": "প্রাপ্তি স্বীকার",
+      "SENT": "পাঠানো হয়েছে",
+      "UNDER_REVIEW": "পর্যালোচনাধীন",
+      "REJECTED": "প্রত্যাখ্যাত",
+      "AWAITING_TRANSPORT": "পরিবহনের অপেক্ষায়",
+      "AWAITING_ARRIVAL": "পৌঁছানোর অপেক্ষায়",
+      "TRANSPORT_ASSIGNED": "পরিবহন নির্ধারিত",
+      "PICKED_UP": "তুলে নেওয়া হয়েছে",
+      "IN_TRANSIT": "পথে আছে",
+      "ARRIVED": "পৌঁছেছে",
+      "UNDER_CARE": "চিকিৎসাধীন",
+      "EXPIRED": "মেয়াদোত্তীর্ণ",
+      "TRANSPORT_CANCELLED": "পরিবহন বাতিল",
+      "NO_SHOW": "উপস্থিত হয়নি",
+      "REQUESTED": "অনুরোধ করা হয়েছে",
+      "ASSIGNED": "নির্ধারিত",
+      "PICKUP_CONFIRMED": "তুলে নেওয়া নিশ্চিত"
     },
     "role": {
       "ADMIN": "প্রশাসক",
@@ -94,7 +110,9 @@
       "CHW": "স্বাস্থ্যকর্মী",
       "PATIENT": "রোগী",
       "PHARMACIST": "ফার্মাসিস্ট",
-      "STAFF": "কর্মী"
+      "STAFF": "কর্মী",
+      "FACILITY_COORDINATOR": "হাসপাতাল সমন্বয়ক",
+      "TRANSPORT_COORDINATOR": "পরিবহন সমন্বয়ক"
     },
     "gender": {
       "MALE": "পুরুষ",
@@ -174,6 +192,40 @@
       "ADD": "যোগ",
       "REDUCE": "কমান",
       "SET": "নির্দিষ্ট"
+    },
+    "facilityType": {
+      "DISTRICT_HOSPITAL": "জেলা হাসপাতাল",
+      "HEALTH_CENTRE": "স্বাস্থ্যকেন্দ্র",
+      "MEDICAL_COLLEGE": "মেডিকেল কলেজ",
+      "PRIVATE_HOSPITAL": "বেসরকারি হাসপাতাল",
+      "DIAGNOSTIC_CENTRE": "ডায়াগনস্টিক সেন্টার",
+      "SPECIALIST_CLINIC": "বিশেষজ্ঞ ক্লিনিক",
+      "OTHER": "অন্যান্য"
+    },
+    "availability": {
+      "VERIFIED": "যাচাইকৃত",
+      "REPORTED": "জানানো হয়েছে",
+      "UNKNOWN": "অজানা"
+    },
+    "outcomeCategory": {
+      "TREATMENT_PROVIDED": "চিকিৎসা দেওয়া হয়েছে",
+      "ADMITTED": "ভর্তি করা হয়েছে",
+      "FURTHER_REFERRAL_REQUIRED": "আরও রেফারেল প্রয়োজন",
+      "DISCHARGED": "ছাড়পত্র দেওয়া হয়েছে",
+      "TRANSFERRED": "স্থানান্তরিত",
+      "UNABLE_TO_COMPLETE": "সম্পন্ন করা যায়নি",
+      "OTHER": "অন্যান্য"
+    },
+    "transportType": {
+      "AMBULANCE_BASIC": "সাধারণ অ্যাম্বুলেন্স",
+      "AMBULANCE_ADVANCED": "উন্নত অ্যাম্বুলেন্স",
+      "NON_EMERGENCY_VAN": "সাধারণ ভ্যান",
+      "OTHER": "অন্যান্য"
+    },
+    "transportPriority": {
+      "ROUTINE": "সাধারণ",
+      "URGENT": "জরুরি",
+      "EMERGENCY": "অতি জরুরি"
     }
   },
   "publicNav": {
@@ -550,6 +602,24 @@
       "schedule": "সময়সূচি",
       "referrals": "রেফারেল",
       "registerPatient": "রোগী নিবন্ধন"
+    },
+    "facility": {
+      "dashboard": "ড্যাশবোর্ড",
+      "referrals": "রেফারেল তালিকা"
+    },
+    "transport": {
+      "dashboard": "ড্যাশবোর্ড",
+      "requests": "পরিবহন তালিকা"
+    },
+    "admin": {
+      "dashboard": "ড্যাশবোর্ড",
+      "users": "ব্যবহারকারী",
+      "medicines": "ওষুধ",
+      "referrals": "রেফারেল",
+      "facilities": "হাসপাতাল",
+      "settings": "সেটিংস",
+      "audit": "অডিট লগ",
+      "addUser": "ব্যবহারকারী যোগ করুন"
     }
   },
   "patient": {
@@ -1080,7 +1150,69 @@
       "PRIVATE_HOSPITAL": "বেসরকারি হাসপাতাল",
       "DIAGNOSTIC_CENTRE": "ডায়াগনস্টিক সেন্টার",
       "SPECIALIST_CLINIC": "বিশেষজ্ঞ ক্লিনিক"
-    }
+    },
+    "refCode": "রেফারেল {code}",
+    "referredBy": "রেফার করেছেন",
+    "destination": "গ্রহণকারী হাসপাতাল",
+    "sourceFacility": "প্রেরণকারী হাসপাতাল",
+    "requestedServices": "অনুরোধ করা সেবা",
+    "transportNeeded": "পরিবহন প্রয়োজন",
+    "needsTransport": "এই রোগীর হাসপাতালে পৌঁছাতে সহায়তা দরকার",
+    "timeline": "সময়রেখা",
+    "noTimeline": "এখনও কোনো অবস্থা পরিবর্তনের রেকর্ড নেই।",
+    "outcomeRecord": "ফলাফল",
+    "outcomeCategory": "ফলাফলের ধরন",
+    "followUp": "পরবর্তী পরামর্শ",
+    "furtherReferral": "আরও রেফারেল প্রয়োজন",
+    "arrivalInstructions": "পৌঁছানোর নির্দেশনা",
+    "expectedArrival": "আনুমানিক পৌঁছানোর সময়",
+    "assignedDepartment": "নির্ধারিত বিভাগ",
+    "acceptedBy": "গ্রহণ করেছেন",
+    "rejectionReason": "প্রত্যাখ্যানের কারণ",
+    "cancelReason": "বাতিলের কারণ",
+    "reviewed": "রেফারেল পর্যালোচনাধীন হিসেবে চিহ্নিত",
+    "accepted": "রেফারেল গৃহীত",
+    "rejected": "রেফারেল প্রত্যাখ্যাত",
+    "arrived": "পৌঁছানো নিশ্চিত",
+    "underCareDone": "রোগীকে চিকিৎসাধীন হিসেবে চিহ্নিত",
+    "completed": "ফলাফল রেকর্ড করা হয়েছে",
+    "cancelled": "রেফারেল বাতিল",
+    "actionFailed": "রেফারেল হালনাগাদ করা গেল না",
+    "backToReferrals": "রেফারেল তালিকায় ফিরুন",
+    "viewRecord": "রোগীর রেকর্ড",
+    "review": "পর্যালোচনা শুরু",
+    "accept": "রেফারেল গ্রহণ",
+    "reject": "প্রত্যাখ্যান",
+    "markArrived": "পৌঁছানো নিশ্চিত",
+    "underCare": "চিকিৎসাধীন করুন",
+    "complete": "ফলাফল রেকর্ড",
+    "cancelReferral": "রেফারেল বাতিল",
+    "acceptTitle": "এই রেফারেল গ্রহণ করুন",
+    "rejectTitle": "এই রেফারেল প্রত্যাখ্যান করুন",
+    "arriveTitle": "রোগী পৌঁছেছে নিশ্চিত করুন",
+    "underCareTitle": "রোগীকে চিকিৎসাধীন হিসেবে চিহ্নিত করুন",
+    "completeTitle": "রেফারেলের ফলাফল রেকর্ড করুন",
+    "cancelTitle": "এই রেফারেল বাতিল করুন",
+    "rejectPlaceholder": "আজ রাতে জরুরি বেড নেই",
+    "cancelPlaceholder": "রোগী অন্য হাসপাতালে যাওয়ার সিদ্ধান্ত নিয়েছেন",
+    "clinicianId": "গ্রহণকারী চিকিৎসকের আইডি",
+    "clinicianIdHint": "ঐচ্ছিক — রোগীর দায়িত্ব নেওয়া চিকিৎসকের অভ্যন্তরীণ ব্যবহারকারী আইডি।",
+    "handoverNotes": "হাতবদলের নোট",
+    "note": "কার্যগত নোট",
+    "noFacilityForUser": "আপনার অ্যাকাউন্ট কোনো গ্রহণকারী হাসপাতালের সঙ্গে যুক্ত নয়। রেফারেল তালিকা ব্যবহারের আগে প্রশাসককে এটি সেট করতে বলুন।",
+    "transportLinked": "এই রেফারেল গ্রহণ করা হলে একটি পরিবহন অনুরোধ তৈরি হবে।",
+    "freeText": "তালিকায় না থাকা হাসপাতাল লিখুন",
+    "facilitySearch": "গ্রহণকারী হাসপাতাল খুঁজুন",
+    "facilitySearchPlaceholder": "নাম, জেলা বা উপজেলা দিয়ে খুঁজুন…",
+    "directoryHint": "উপলব্ধতা একটি তথ্যপ্রমাণ, নিশ্চিত বেড নয়। অতি জরুরি হলে ফোন করে নিশ্চিত করুন।",
+    "noFacilities": "এই অনুসন্ধানে কোনো হাসপাতাল মেলেনি।",
+    "emergencyAvailable": "জরুরি বিভাগ আছে",
+    "accepting": "রেফারেল গ্রহণ করছে",
+    "notAccepting": "রেফারেল গ্রহণ করছে না",
+    "services": "সেবা",
+    "verified": "যাচাইকৃত",
+    "reported": "জানানো হয়েছে",
+    "unknown": "অজানা"
   },
   "medicines": {
     "searchPlaceholder": "ব্র্যান্ড বা জেনেরিক নাম দিয়ে খুঁজুন…",
@@ -1175,14 +1307,7 @@
     "imageTooBig": "ছবি ২ এমবির কম হতে হবে",
     "imageUploadFailed": "ছবি আপলোড করা গেল না"
   },
-  "notFound": {
-    "title": "পাতাটি পাওয়া যায়নি",
-    "body": "আপনি যে পাতাটি খুঁজছেন তা নেই, অথবা সরিয়ে ফেলা হয়েছে।",
-    "backHome": "হোমে ফিরুন",
-    "browseDoctors": "ডাক্তার দেখুন",
-    "helpText": "সাহায্য দরকার?",
-    "contactLink": "যোগাযোগ করুন"
-  },
+  "notFound": "ওষুধ পাওয়া যায়নি।",
   "shop": {
     "title": "ওষুধ কিনুন",
     "subtitle": "সরাসরি ওষুধ অর্ডার করুন এবং অনলাইনে পেমেন্ট করুন।",
@@ -1232,7 +1357,6 @@
   "viewDetails": "বিস্তারিত দেখুন",
   "added": "যোগ হয়েছে!",
   "backToShop": "দোকানে ফিরুন",
-  "notFound": "ওষুধ পাওয়া যায়নি।",
   "dosageForm": "ধরন",
   "manufacturer": "প্রস্তুতকারক",
   "therapeuticClass": "ওষুধের শ্রেণি",
@@ -1269,5 +1393,146 @@
     "fulfillFailed": "সরবরাহ সম্পন্ন করা গেল না",
     "emptyTitle": "এখনও কোনো অর্ডার নেই",
     "emptyBody": "দোকান থেকে রোগীদের করা অর্ডার এখানে দেখা যাবে।"
+  },
+  "facility": {
+    "dashboard": {
+      "title": "গ্রহণকারী হাসপাতাল",
+      "subtitle": "{facility}-এ পাঠানো রেফারেল এবং যা এখনও ব্যবস্থা নেওয়া দরকার।",
+      "noFacilityTitle": "কোনো হাসপাতাল যুক্ত নেই",
+      "noFacilityBody": "আপনার অ্যাকাউন্ট কোনো গ্রহণকারী হাসপাতালের সঙ্গে যুক্ত নয়। প্রশাসককে একটি নির্ধারণ করতে বলুন।",
+      "allClear": "এই মুহূর্তে আপনার কোনো ব্যবস্থা নেওয়ার দরকার নেই।",
+      "statIncoming": "পর্যালোচনার অপেক্ষায়",
+      "statEmergency": "খোলা অতি জরুরি",
+      "statActive": "সক্রিয় রেফারেল",
+      "statAwaitingArrival": "পৌঁছানোর অপেক্ষায়",
+      "statCompleted": "এই সময়ে সম্পন্ন",
+      "recentTitle": "সর্বশেষ আসা রেফারেল",
+      "viewQueue": "রেফারেল তালিকা খুলুন"
+    },
+    "queue": {
+      "title": "রেফারেল তালিকা",
+      "subtitle": "আপনার হাসপাতালে পাঠানো রেফারেল পর্যালোচনা, গ্রহণ ও সম্পন্ন করুন।",
+      "incoming": "আসছে",
+      "active": "সক্রিয়",
+      "awaitingArrival": "পৌঁছানোর অপেক্ষায়",
+      "arrived": "পৌঁছেছে",
+      "closed": "সম্পন্ন",
+      "all": "সব",
+      "emptyTitle": "এই দৃশ্যে কোনো রেফারেল নেই",
+      "emptyBody": "আপনার হাসপাতালে নতুন রেফারেল এলে এখানে দেখা যাবে।"
+    }
+  },
+  "transport": {
+    "dashboard": {
+      "title": "পরিবহন সমন্বয়",
+      "subtitle": "সমন্বয়কের অপেক্ষায় থাকা জরুরি পরিবহন অনুরোধ।",
+      "statOpen": "খোলা অনুরোধ",
+      "statAssigned": "আমাকে নির্ধারিত",
+      "statActive": "সক্রিয় যাত্রা",
+      "statEmergency": "খোলা অতি জরুরি",
+      "statCompleted": "এই সময়ে সম্পন্ন",
+      "queueTitle": "অনির্ধারিত অনুরোধ",
+      "viewQueue": "পরিবহন তালিকা খুলুন",
+      "empty": "এই মুহূর্তে কোনো অনির্ধারিত পরিবহন অনুরোধ নেই।"
+    },
+    "queue": {
+      "title": "পরিবহন তালিকা",
+      "subtitle": "অ্যাম্বুলেন্স ও রোগী পরিবহনের অনুরোধ সমন্বয় করুন।",
+      "unassigned": "অনির্ধারিত",
+      "mine": "আমাকে নির্ধারিত",
+      "active": "সক্রিয়",
+      "completed": "সম্পন্ন",
+      "cancelled": "বাতিল",
+      "all": "সব",
+      "emptyTitle": "এই দৃশ্যে কোনো পরিবহন অনুরোধ নেই",
+      "emptyBody": "চিকিৎসকদের করা অনুরোধ এখানে দেখা যাবে।"
+    },
+    "fields": {
+      "code": "পরিবহন {code}",
+      "pickup": "পিকআপ",
+      "destination": "গন্তব্য",
+      "priority": "অগ্রাধিকার",
+      "type": "পরিবহনের ধরন",
+      "assignedTo": "সমন্বয়ক",
+      "unassigned": "অনির্ধারিত",
+      "instructions": "বিশেষ নির্দেশনা",
+      "requestedBy": "অনুরোধ করেছেন",
+      "referral": "রেফারেল"
+    },
+    "actions": {
+      "accept": "গ্রহণ",
+      "reject": "প্রত্যাখ্যান",
+      "pickup": "পিকআপ নিশ্চিত",
+      "inTransit": "পথে আছে",
+      "arrived": "পৌঁছেছে",
+      "complete": "যাত্রা সম্পন্ন",
+      "cancel": "অনুরোধ বাতিল"
+    },
+    "messages": {
+      "accepted": "পরিবহন গৃহীত",
+      "rejected": "পরিবহন প্রত্যাখ্যাত",
+      "pickup": "পিকআপ নিশ্চিত",
+      "inTransit": "যাত্রা শুরু",
+      "arrived": "পৌঁছানো রেকর্ড",
+      "completed": "যাত্রা সম্পন্ন",
+      "cancelled": "পরিবহন বাতিল",
+      "actionFailed": "পরিবহন অনুরোধ হালনাগাদ করা গেল না",
+      "rejectPlaceholder": "এই সময়ে কোনো গাড়ি নেই",
+      "cancelPlaceholder": "রোগীর আর পরিবহন প্রয়োজন নেই"
+    },
+    "titles": {
+      "reject": "এই পরিবহন অনুরোধ প্রত্যাখ্যান করুন",
+      "cancel": "এই পরিবহন অনুরোধ বাতিল করুন"
+    },
+    "detail": {
+      "back": "পরিবহন তালিকায় ফিরুন",
+      "timeline": "যাত্রার অগ্রগতি"
+    }
+  },
+  "patientReferrals": {
+    "title": "আমার রেফারেল",
+    "subtitle": "আপনাকে কোথায় পাঠানো হয়েছে এবং গ্রহণকারী হাসপাতাল কী জানিয়েছে।",
+    "emptyTitle": "এখনও কোনো রেফারেল নেই",
+    "emptyBody": "আপনার চিকিৎসক কোনো হাসপাতালে পাঠালে তা এখানে দেখা যাবে।",
+    "status": "অবস্থা",
+    "facility": "হাসপাতাল"
+  },
+  "adminReferrals": {
+    "title": "রেফারেল তদারকি",
+    "subtitle": "নেটওয়ার্কের সব রেফারেল এবং তাদের বর্তমান সমন্বয় অবস্থা।",
+    "emptyTitle": "কোনো রেফারেল নেই",
+    "emptyBody": "ডাক্তার ও স্বাস্থ্যকর্মীদের করা রেফারেল এখানে দেখা যাবে।",
+    "allFacilities": "সব হাসপাতাল",
+    "facilities": "হাসপাতাল"
+  },
+  "facilitiesAdmin": {
+    "title": "হাসপাতাল তালিকা",
+    "subtitle": "রেফারিং চিকিৎসকদের জন্য উপলব্ধ গ্রহণকারী হাসপাতাল।",
+    "add": "হাসপাতাল যোগ করুন",
+    "newTitle": "হাসপাতাল যোগ করুন",
+    "editTitle": "হাসপাতাল সম্পাদনা",
+    "emptyTitle": "এখনও কোনো হাসপাতাল নেই",
+    "emptyBody": "চিকিৎসকরা রেফার করতে পারেন এমন প্রথম হাসপাতাল যোগ করুন।",
+    "name": "হাসপাতালের নাম",
+    "type": "হাসপাতালের ধরন",
+    "district": "জেলা",
+    "upazila": "উপজেলা",
+    "address": "ঠিকানা",
+    "phone": "ফোন",
+    "email": "ইমেইল",
+    "contactPerson": "যোগাযোগের ব্যক্তি",
+    "operatingHours": "খোলার সময়",
+    "emergencyAvailable": "জরুরি বিভাগ আছে",
+    "emergencyAvailability": "জরুরি সেবার অবস্থা",
+    "accepting": "রেফারেল গ্রহণ করছে",
+    "verified": "যাচাইকৃত",
+    "instructions": "রেফারেল নির্দেশনা",
+    "services": "সেবা",
+    "saved": "হাসপাতাল সংরক্ষিত",
+    "saveFailed": "হাসপাতাল সংরক্ষণ করা গেল না",
+    "deactivated": "হাসপাতাল নিষ্ক্রিয়",
+    "deactivate": "নিষ্ক্রিয় করুন",
+    "deactivateConfirm": "এই হাসপাতাল নিষ্ক্রিয় করবেন? নতুন রেফারেলের জন্য চিকিৎসকরা আর এটি বেছে নিতে পারবেন না।",
+    "searchPlaceholder": "হাসপাতাল খুঁজুন…"
   }
 }

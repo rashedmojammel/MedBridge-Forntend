@@ -6,8 +6,10 @@ import type {
   AdminStats,
   ChwStats,
   DoctorStats,
+  FacilityStats,
   PatientStats,
   PharmacistStats,
+  TransportStats,
 } from '@/types';
 
 /**
@@ -44,6 +46,22 @@ export function usePharmacistStats(days?: number) {
     queryKey: ['stats', 'pharmacist', days ?? 30],
     queryFn: async () =>
       unwrap<PharmacistStats>(await api.get('/stats/pharmacist', { params: { days } })),
+  });
+}
+
+export function useFacilityStats(days?: number) {
+  return useQuery({
+    queryKey: ['stats', 'facility', days ?? 30],
+    queryFn: async () =>
+      unwrap<FacilityStats>(await api.get('/stats/facility', { params: { days } })),
+  });
+}
+
+export function useTransportStats(days?: number) {
+  return useQuery({
+    queryKey: ['stats', 'transport', days ?? 30],
+    queryFn: async () =>
+      unwrap<TransportStats>(await api.get('/stats/transport', { params: { days } })),
   });
 }
 

@@ -4,8 +4,8 @@ import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import {
+  Ambulance,
   Building2,
-  CheckCircle2,
   ExternalLink,
   Plus,
   Send,
@@ -14,6 +14,7 @@ import {
 import { useTranslations } from 'next-intl';
 import PageHeader from '@/components/shared/PageHeader';
 import PatientPicker from '@/components/shared/PatientPicker';
+import FacilityPicker from '@/components/shared/FacilityPicker';
 import SearchBar from '@/components/shared/SearchBar';
 import Card from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
@@ -28,11 +29,17 @@ import Modal from '@/components/ui/Modal';
 import EmptyState from '@/components/ui/EmptyState';
 import { ListSkeleton } from '@/components/ui/Skeleton';
 import { useToast } from '@/components/ui/Toast';
-import { useCreateReferral, useReferrals, useUpdateReferral } from '@/hooks/useReferrals';
+import { useCancelReferral, useCreateReferral, useReferrals } from '@/hooks/useReferrals';
 import { usePatient } from '@/hooks/usePatients';
 import { useFormat } from '@/hooks/useFormat';
 import { apiError } from '@/lib/api';
-import type { Patient, Referral, ReferralStatus, ReferralUrgency } from '@/types';
+import type {
+  Facility,
+  Patient,
+  Referral,
+  ReferralStatus,
+  ReferralUrgency,
+} from '@/types';
 
 const URGENCIES: ReferralUrgency[] = ['ROUTINE', 'URGENT', 'EMERGENCY'];
 
@@ -42,23 +49,40 @@ const URGENCY_TONE: Record<ReferralUrgency, 'gray' | 'orange' | 'red'> = {
   EMERGENCY: 'red',
 };
 
-
-const FACILITY_TYPE_KEYS = [
-  'DISTRICT_HOSPITAL',
-  'HEALTH_CENTRE',
-  'MEDICAL_COLLEGE',
-  'PRIVATE_HOSPITAL',
-  'DIAGNOSTIC_CENTRE',
-  'SPECIALIST_CLINIC',
-];
-
 const TABS: (ReferralStatus | 'all')[] = [
   'all',
-  'PENDING',
-  'ACKNOWLEDGED',
+  'SENT',
+  'UNDER_REVIEW',
+  'ACCEPTED',
+  'AWAITING_TRANSPORT',
+  'AWAITING_ARRIVAL',
+  'TRANSPORT_ASSIGNED',
+  'PICKED_UP',
+  'IN_TRANSIT',
+  'ARRIVED',
+  'UNDER_CARE',
   'COMPLETED',
+  'REJECTED',
   'CANCELLED',
 ];
+
+const OPEN_STATUSES: ReferralStatus[] = [
+  'CREATED',
+  'SENT',
+  'PENDING',
+  'ACKNOWLEDGED',
+  'UNDER_REVIEW',
+  'ACCEPTED',
+  'AWAITING_TRANSPORT',
+  'AWAITING_ARRIVAL',
+  'TRANSPORT_ASSIGNED',
+  'PICKED_UP',
+  'IN_TRANSIT',
+  'ARRIVED',
+  'UNDER_CARE',
+];
+
+const isOpen = (status: ReferralStatus) => OPEN_STATUSES.includes(status);
 
 function Board({ role }: { role: 'DOCTOR' | 'CHW' }) {
   const { toast } = useToast();
@@ -68,46 +92,45 @@ function Board({ role }: { role: 'DOCTOR' | 'CHW' }) {
   const tc = useTranslations('common');
   const ts = useTranslations('enums.status');
   const tu = useTranslations('enums.urgency');
+  const tf = useTranslations('enums.facilityType');
   const f = useFormat();
 
   const [tab, setTab] = useState<ReferralStatus | 'all'>('all');
   const [search, setSearch] = useState('');
   const [creating, setCreating] = useState(false);
-  const [closing, setClosing] = useState<Referral | null>(null);
+  const [cancelling, setCancelling] = useState<Referral | null>(null);
 
-  const { data: referrals, isLoading } = useReferrals(tab === 'all' ? undefined : tab);
+  const { data: referralPage, isLoading } = useReferrals(
+    tab === 'all' ? { limit: 50 } : { status: tab, limit: 50 },
+  );
+  const referrals = referralPage?.items ?? [];
   const { data: prefilled } = usePatient(patientIdParam ?? undefined);
-  const update = useUpdateReferral();
 
   useEffect(() => {
     if (patientIdParam) setCreating(true);
   }, [patientIdParam]);
 
   const term = search.trim().toLowerCase();
-  const visible = (referrals ?? []).filter((r) =>
+  const visible = referrals.filter((r) =>
     !term
       ? true
-      : [r.patient?.fullName, r.patient?.mrn, r.facilityName, r.department]
+      : [
+          r.patient?.fullName,
+          r.patient?.mrn,
+          r.referralCode,
+          r.facilityName,
+          r.destinationFacility?.name,
+          r.department,
+        ]
           .filter(Boolean)
           .some((field) => field!.toLowerCase().includes(term)),
   );
 
-  const pending = (referrals ?? []).filter((r) => r.status === 'PENDING').length;
-  const emergencies = (referrals ?? []).filter(
-    (r) => r.urgency === 'EMERGENCY' && r.status === 'PENDING',
+  const emergencies = referrals.filter(
+    (r) => r.urgency === 'EMERGENCY' && isOpen(r.status),
   ).length;
 
   const statusLabel = (s: string) => (ts.has(s) ? ts(s) : s.replace(/_/g, ' '));
-
-  const setStatus = (referral: Referral, status: ReferralStatus) => {
-    update.mutate(
-      { id: referral.id, status },
-      {
-        onSuccess: () => toast(t('markedStatus', { status: statusLabel(status) })),
-        onError: (e) => toast(apiError(e, t('updateFailed')), 'error'),
-      },
-    );
-  };
 
   return (
     <>
@@ -124,7 +147,6 @@ function Board({ role }: { role: 'DOCTOR' | 'CHW' }) {
 
       {emergencies > 0 && (
         <Alert tone="danger" title={t('openEmergencyTitle')} className="mb-4">
-          {}
           {t('openEmergencyBody', { count: emergencies })}
         </Alert>
       )}
@@ -134,7 +156,6 @@ function Board({ role }: { role: 'DOCTOR' | 'CHW' }) {
           tabs={TABS.map((key) => ({
             key,
             label: key === 'all' ? tc('all') : statusLabel(key),
-            ...(key === 'PENDING' && pending ? { count: pending } : {}),
           }))}
           active={tab}
           onChange={(k) => setTab(k as typeof tab)}
@@ -190,6 +211,7 @@ function Board({ role }: { role: 'DOCTOR' | 'CHW' }) {
                     </p>
                     <p className="truncate font-mono text-xs text-slate-500">
                       {f.digits(r.patient?.mrn)}
+                      {r.referralCode ? ` · ${r.referralCode}` : ''}
                     </p>
                   </div>
                 </div>
@@ -204,10 +226,18 @@ function Board({ role }: { role: 'DOCTOR' | 'CHW' }) {
               <div className="mt-3 flex items-start gap-2 rounded-lg bg-slate-50 px-3 py-2.5">
                 <Building2 className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" aria-hidden />
                 <div className="min-w-0">
-                  <p className="text-sm font-medium text-slate-800">{r.facilityName}</p>
+                  <p className="text-sm font-medium text-slate-800">
+                    {r.destinationFacility?.name ?? r.facilityName}
+                  </p>
                   <p className="text-xs text-slate-500">
-                    {[r.facilityType, r.department].filter(Boolean).join(' · ') ||
-                      t('noDepartmentGiven')}
+                    {[
+                      r.facilityType && tf.has(r.facilityType)
+                        ? tf(r.facilityType as never)
+                        : r.facilityType,
+                      r.assignedDepartment ?? r.department,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ') || t('noDepartmentGiven')}
                   </p>
                 </div>
               </div>
@@ -240,45 +270,42 @@ function Board({ role }: { role: 'DOCTOR' | 'CHW' }) {
               </dl>
 
               <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
-                <p className="mr-auto text-xs text-slate-400">
-                  {t('raised', { date: f.date(r.createdAt), ago: f.relative(r.createdAt) })}
-                  {r.consultation &&
-                    ` · ${t('fromConsultation', { id: f.num(r.consultation.id) })}`}
+                <p className="mr-auto flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-400">
+                  <span>{t('raised', { date: f.date(r.createdAt), ago: f.relative(r.createdAt) })}</span>
+                  {r.consultation && (
+                    <span>{t('fromConsultation', { id: f.num(r.consultation.id) })}</span>
+                  )}
+                  {r.transportRequired && (
+                    <span className="inline-flex items-center gap-1 text-purple-600">
+                      <Ambulance className="h-3 w-3" aria-hidden />
+                      {t('transportNeeded')}
+                    </span>
+                  )}
                 </p>
 
                 <Link href={`/${role.toLowerCase()}/patients/${r.patient?.id}`}>
                   <Button size="sm" variant="ghost">
-                    <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+                    <Stethoscope className="h-3.5 w-3.5" aria-hidden />
                     {t('recordBtn')}
                   </Button>
                 </Link>
 
-                {r.status === 'PENDING' && (
+                {isOpen(r.status) && (
                   <Button
                     size="sm"
-                    variant="outline"
-                    disabled={update.isPending}
-                    onClick={() => setStatus(r, 'ACKNOWLEDGED')}
+                    variant="ghost"
+                    onClick={() => setCancelling(r)}
                   >
-                    {t('acknowledge')}
+                    {t('cancelReferral')}
                   </Button>
                 )}
-                {(r.status === 'PENDING' || r.status === 'ACKNOWLEDGED') && (
-                  <>
-                    <Button size="sm" onClick={() => setClosing(r)}>
-                      <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />
-                      {t('closeWithOutcome')}
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      disabled={update.isPending}
-                      onClick={() => setStatus(r, 'CANCELLED')}
-                    >
-                      {tc('cancel')}
-                    </Button>
-                  </>
-                )}
+
+                <Link href={`/${role.toLowerCase()}/referrals/${r.id}`}>
+                  <Button size="sm" variant="outline">
+                    <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+                    {tc('viewDetails')}
+                  </Button>
+                </Link>
               </div>
             </Card>
           ))}
@@ -293,7 +320,16 @@ function Board({ role }: { role: 'DOCTOR' | 'CHW' }) {
         />
       )}
 
-      {closing && <CloseReferral referral={closing} onClose={() => setClosing(null)} />}
+      {cancelling && (
+        <CancelReferralModal
+          referral={cancelling}
+          onClose={() => setCancelling(null)}
+          onDone={() => {
+            setCancelling(null);
+            toast(t('cancelled'));
+          }}
+        />
+      )}
     </>
   );
 }
@@ -314,12 +350,13 @@ function NewReferral({
   const tu = useTranslations('enums.urgency');
 
   const [patient, setPatient] = useState<Patient | null>(prefilled);
+  const [facility, setFacility] = useState<Facility | null>(null);
   const [facilityName, setFacilityName] = useState('');
-  const [facilityType, setFacilityType] = useState('');
   const [department, setDepartment] = useState('');
   const [reason, setReason] = useState('');
   const [clinicalSummary, setClinicalSummary] = useState('');
   const [urgency, setUrgency] = useState<ReferralUrgency>('ROUTINE');
+  const [transportRequired, setTransportRequired] = useState(false);
 
   useEffect(() => {
     if (prefilled) setPatient(prefilled);
@@ -327,16 +364,17 @@ function NewReferral({
 
   const submit = () => {
     if (!patient) return toast(t('vPatient'), 'error');
-    if (!facilityName.trim()) return toast(t('vFacility'), 'error');
+    if (!facility && !facilityName.trim()) return toast(t('vFacility'), 'error');
     if (reason.trim().length < 4) return toast(t('vReason'), 'error');
 
     create.mutate(
       {
         patientId: patient.id,
-        facilityName: facilityName.trim(),
         reason: reason.trim(),
         urgency,
-        ...(facilityType.trim() ? { facilityType: facilityType.trim() } : {}),
+        transportRequired,
+        ...(facility ? { destinationFacilityId: facility.id } : {}),
+        ...(!facility && facilityName.trim() ? { facilityName: facilityName.trim() } : {}),
         ...(department.trim() ? { department: department.trim() } : {}),
         ...(clinicalSummary.trim() ? { clinicalSummary: clinicalSummary.trim() } : {}),
       },
@@ -378,27 +416,23 @@ function NewReferral({
           />
         </div>
 
+        <div>
+          <p className="mb-2 text-sm font-medium text-slate-700">{t('facilitySearch')}</p>
+          <FacilityPicker value={facility} onSelect={setFacility} />
+          {!facility && (
+            <div className="mt-2">
+              <Input
+                label={t('freeText')}
+                placeholder={t('facilityPlaceholder')}
+                value={facilityName}
+                onChange={(e) => setFacilityName(e.target.value)}
+              />
+            </div>
+          )}
+          <p className="mt-1.5 text-xs text-slate-500">{t('directoryHint')}</p>
+        </div>
+
         <div className="grid gap-4 sm:grid-cols-2">
-          <Input
-            label={t('facility')}
-            required
-            placeholder={t('facilityPlaceholder')}
-            value={facilityName}
-            onChange={(e) => setFacilityName(e.target.value)}
-          />
-          <Input
-            label={t('facilityTypeLabel')}
-            list="referral-facility-types"
-            placeholder={t('facilityTypes.DISTRICT_HOSPITAL')}
-            value={facilityType}
-            onChange={(e) => setFacilityType(e.target.value)}
-          />
-          {}
-          <datalist id="referral-facility-types">
-            {FACILITY_TYPE_KEYS.map((k) => (
-              <option key={k} value={t(`facilityTypes.${k}`)} />
-            ))}
-          </datalist>
           <Input
             label={t('department')}
             placeholder={t('departmentPlaceholder')}
@@ -438,13 +472,28 @@ function NewReferral({
           label={t('clinicalSummary')}
           rows={4}
           placeholder={
-            role === 'DOCTOR'
-              ? t('summaryPlaceholderDoctor')
-              : t('summaryPlaceholderChw')
+            role === 'DOCTOR' ? t('summaryPlaceholderDoctor') : t('summaryPlaceholderChw')
           }
           value={clinicalSummary}
           onChange={(e) => setClinicalSummary(e.target.value)}
         />
+
+        <label className="flex items-start gap-2 rounded-lg border border-slate-200 p-3 text-sm text-slate-700">
+          <input
+            type="checkbox"
+            checked={transportRequired}
+            onChange={(e) => setTransportRequired(e.target.checked)}
+            className="mt-0.5 h-4 w-4 rounded border-slate-300"
+          />
+          <span>
+            <span className="flex items-center gap-1 font-medium">
+              <Ambulance className="h-4 w-4 text-purple-600" aria-hidden />
+              {t('transportNeeded')}
+            </span>
+            <span className="mt-0.5 block text-xs text-slate-500">{t('needsTransport')}</span>
+          </span>
+        </label>
+
         <p className="flex items-start gap-1.5 text-xs text-slate-500">
           <Stethoscope className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
           {t('handoffNote')}
@@ -454,47 +503,46 @@ function NewReferral({
   );
 }
 
-function CloseReferral({
+function CancelReferralModal({
   referral,
   onClose,
+  onDone,
 }: {
   referral: Referral;
   onClose: () => void;
+  onDone: () => void;
 }) {
   const { toast } = useToast();
-  const update = useUpdateReferral();
+  const cancel = useCancelReferral(referral.id);
   const t = useTranslations('referrals');
   const tc = useTranslations('common');
-  const [outcome, setOutcome] = useState(referral.outcome ?? '');
-
-  const submit = () => {
-    if (outcome.trim().length < 4) {
-      return toast(t('vOutcome'), 'error');
-    }
-    update.mutate(
-      { id: referral.id, status: 'COMPLETED', outcome: outcome.trim() },
-      {
-        onSuccess: () => {
-          toast(t('closed'));
-          onClose();
-        },
-        onError: (e) => toast(apiError(e, t('closeFailed')), 'error'),
-      },
-    );
-  };
+  const [reason, setReason] = useState('');
 
   return (
     <Modal
       open
       onClose={onClose}
-      title={t('closeTitle')}
+      title={t('cancelTitle')}
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>
             {tc('cancel')}
           </Button>
-          <Button onClick={submit} loading={update.isPending}>
-            {t('markCompleted')}
+          <Button
+            variant="danger"
+            disabled={reason.trim().length < 3}
+            loading={cancel.isPending}
+            onClick={() =>
+              cancel.mutate(
+                { reason: reason.trim() },
+                {
+                  onSuccess: onDone,
+                  onError: (e) => toast(apiError(e, t('actionFailed')), 'error'),
+                },
+              )
+            }
+          >
+            {t('cancelReferral')}
           </Button>
         </>
       }
@@ -503,20 +551,17 @@ function CloseReferral({
         <Card padded={false} className="bg-slate-50 p-3">
           <p className="text-sm font-medium text-slate-800">{referral.patient?.fullName}</p>
           <p className="text-xs text-slate-500">
-            {referral.facilityName}
-            {referral.department && ` · ${referral.department}`}
+            {referral.destinationFacility?.name ?? referral.facilityName}
           </p>
         </Card>
-
         <Textarea
-          label={t('whatCameBack')}
+          label={tc('reason')}
           required
           rows={4}
-          placeholder={t('outcomePlaceholder')}
-          value={outcome}
-          onChange={(e) => setOutcome(e.target.value)}
+          placeholder={t('cancelPlaceholder')}
+          value={reason}
+          onChange={(e) => setReason(e.target.value)}
         />
-        <p className="text-xs text-slate-500">{t('outcomeNote')}</p>
       </div>
     </Modal>
   );

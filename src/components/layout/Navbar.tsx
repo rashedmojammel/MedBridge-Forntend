@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useQueryClient } from '@tanstack/react-query';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Bell, ChevronDown, LogOut, User as UserIcon, HeartPulse } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -13,13 +14,26 @@ import { useNotifications } from '@/hooks/useNotifications';
 import { useCurrentUser, useLogout } from '@/hooks/useAuth';
 import { useFormat } from '@/hooks/useFormat';
 import { dashboardFor } from '@/lib/auth';
+import { getNotificationSocket } from '@/lib/socket';
 import { ROLES_WITH_BANGLA } from '@/i18n/config';
 import Image from 'next/image';
 
 export default function Navbar() {
+  const qc = useQueryClient();
   const user = useCurrentUser();
   const logout = useLogout();
   const { data } = useNotifications();
+
+  useEffect(() => {
+    const socket = getNotificationSocket();
+    const onNotification = () => {
+      qc.invalidateQueries({ queryKey: ['notifications'] });
+    };
+    socket.on('notification', onNotification);
+    return () => {
+      socket.off('notification', onNotification);
+    };
+  }, [qc]);
   const [notifOpen, setNotifOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const t = useTranslations('common');

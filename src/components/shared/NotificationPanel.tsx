@@ -1,12 +1,16 @@
 'use client';
 
 import { AnimatePresence, motion } from 'framer-motion';
+import { useRouter } from 'next/navigation';
 import {
   AlertCircle,
   Pill,
   CalendarClock,
   PackageMinus,
   ClipboardList,
+  Send,
+  Ambulance,
+  CheckCircle2,
   X,
   BellOff,
 } from 'lucide-react';
@@ -23,6 +27,16 @@ const ICONS: Record<NotificationType, { Icon: any; bg: string; fg: string }> = {
   APPOINTMENT_REMINDER: { Icon: CalendarClock, bg: 'bg-purple-50', fg: 'text-purple-600' },
   LOW_STOCK: { Icon: PackageMinus, bg: 'bg-orange-50', fg: 'text-orange-600' },
   ASSIGNMENT: { Icon: ClipboardList, bg: 'bg-blue-50', fg: 'text-blue-600' },
+  REFERRAL_CREATED: { Icon: Send, bg: 'bg-blue-50', fg: 'text-blue-600' },
+  REFERRAL_RECEIVED: { Icon: Send, bg: 'bg-blue-50', fg: 'text-blue-600' },
+  REFERRAL_ACCEPTED: { Icon: CheckCircle2, bg: 'bg-green-50', fg: 'text-green-600' },
+  REFERRAL_REJECTED: { Icon: AlertCircle, bg: 'bg-red-50', fg: 'text-red-600' },
+  REFERRAL_ARRIVAL: { Icon: CheckCircle2, bg: 'bg-green-50', fg: 'text-green-600' },
+  REFERRAL_OUTCOME: { Icon: ClipboardList, bg: 'bg-green-50', fg: 'text-green-600' },
+  REFERRAL_CANCELLED: { Icon: X, bg: 'bg-slate-100', fg: 'text-slate-500' },
+  TRANSPORT_REQUESTED: { Icon: Ambulance, bg: 'bg-orange-50', fg: 'text-orange-600' },
+  TRANSPORT_ASSIGNED: { Icon: Ambulance, bg: 'bg-blue-50', fg: 'text-blue-600' },
+  TRANSPORT_STATUS: { Icon: Ambulance, bg: 'bg-purple-50', fg: 'text-purple-600' },
 };
 
 export default function NotificationPanel({
@@ -32,6 +46,7 @@ export default function NotificationPanel({
   open: boolean;
   onClose: () => void;
 }) {
+  const router = useRouter();
   const { data, isLoading } = useNotifications();
   const markRead = useMarkRead();
   const markAll = useMarkAllRead();
@@ -104,7 +119,13 @@ export default function NotificationPanel({
                   return (
                     <button
                       key={n.id}
-                      onClick={() => !n.isRead && markRead.mutate(n.id)}
+                      onClick={() => {
+                        if (!n.isRead) markRead.mutate(n.id);
+                        if (n.link) {
+                          onClose();
+                          router.push(n.link);
+                        }
+                      }}
                       className={`flex w-full gap-3 border-b border-slate-100 px-4 py-3 text-left transition-colors hover:bg-slate-50 ${
                         !n.isRead ? 'bg-blue-50/50' : ''
                       }`}

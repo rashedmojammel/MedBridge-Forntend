@@ -54,6 +54,25 @@ export function StatusBadge({ status }: { status?: string }) {
     MILD: 'green',
     MODERATE: 'orange',
     SEVERE: 'red',
+    SENT: 'blue',
+    UNDER_REVIEW: 'orange',
+    ACCEPTED: 'green',
+    REJECTED: 'red',
+    AWAITING_TRANSPORT: 'orange',
+    AWAITING_ARRIVAL: 'blue',
+    TRANSPORT_ASSIGNED: 'purple',
+    PICKED_UP: 'purple',
+    IN_TRANSIT: 'purple',
+    ARRIVED: 'blue',
+    UNDER_CARE: 'green',
+    EXPIRED: 'gray',
+    TRANSPORT_CANCELLED: 'gray',
+    NO_SHOW: 'gray',
+    PENDING: 'yellow',
+    ACKNOWLEDGED: 'blue',
+    REQUESTED: 'orange',
+    ASSIGNED: 'purple',
+    PICKUP_CONFIRMED: 'purple',
   };
   if (!status) return null;
   const tone = map[status] ?? 'gray';
@@ -75,6 +94,8 @@ export function RoleBadge({ role }: { role?: UserRole }) {
     PATIENT: 'gray',
     PHARMACIST: 'orange',
     STAFF: 'green',
+    FACILITY_COORDINATOR: 'blue',
+    TRANSPORT_COORDINATOR: 'orange',
   };
   if (!role) return null;
   return <Badge tone={map[role]}>{t.has(role) ? t(role) : role}</Badge>;

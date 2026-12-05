@@ -19,6 +19,8 @@ const ROLE_ROUTES: Record<string, string> = {
   '/doctor': 'DOCTOR',
   '/pharmacist': 'PHARMACIST',
   '/admin': 'ADMIN',
+  '/facility': 'FACILITY_COORDINATOR',
+  '/transport': 'TRANSPORT_COORDINATOR',
 };
 
 const DASHBOARDS: Record<string, string> = {
@@ -28,6 +30,8 @@ const DASHBOARDS: Record<string, string> = {
   PATIENT: '/patient/dashboard',
   PHARMACIST: '/pharmacist/dashboard',
   STAFF: '/admin/dashboard',
+  FACILITY_COORDINATOR: '/facility/dashboard',
+  TRANSPORT_COORDINATOR: '/transport/dashboard',
 };
 
 export function middleware(request: NextRequest) {

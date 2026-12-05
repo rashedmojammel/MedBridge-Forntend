@@ -1,4 +1,12 @@
-export type UserRole = 'ADMIN' | 'DOCTOR' | 'CHW' | 'PATIENT' | 'PHARMACIST' | 'STAFF';
+export type UserRole =
+  | 'ADMIN'
+  | 'DOCTOR'
+  | 'CHW'
+  | 'PATIENT'
+  | 'PHARMACIST'
+  | 'STAFF'
+  | 'FACILITY_COORDINATOR'
+  | 'TRANSPORT_COORDINATOR';
 export type TriageStatus = 'CRITICAL' | 'NON_CRITICAL';
 export type ConsultationStatus = 'SCHEDULED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
 export type PrescriptionStatus = 'ACTIVE' | 'COMPLETED' | 'CANCELLED';
@@ -12,11 +20,73 @@ export type NotificationType =
   | 'PRESCRIPTION_READY'
   | 'APPOINTMENT_REMINDER'
   | 'LOW_STOCK'
-  | 'ASSIGNMENT';
+  | 'ASSIGNMENT'
+  | 'REFERRAL_CREATED'
+  | 'REFERRAL_RECEIVED'
+  | 'REFERRAL_ACCEPTED'
+  | 'REFERRAL_REJECTED'
+  | 'REFERRAL_ARRIVAL'
+  | 'REFERRAL_OUTCOME'
+  | 'REFERRAL_CANCELLED'
+  | 'TRANSPORT_REQUESTED'
+  | 'TRANSPORT_ASSIGNED'
+  | 'TRANSPORT_STATUS';
 export type StockAction = 'ADD' | 'REDUCE' | 'SET';
 export type DispenseStatus = 'PENDING' | 'PARTIAL' | 'DISPENSED';
 export type ReferralUrgency = 'ROUTINE' | 'URGENT' | 'EMERGENCY';
-export type ReferralStatus = 'PENDING' | 'ACKNOWLEDGED' | 'COMPLETED' | 'CANCELLED';
+export type ReferralStatus =
+  | 'PENDING'
+  | 'ACKNOWLEDGED'
+  | 'CREATED'
+  | 'SENT'
+  | 'UNDER_REVIEW'
+  | 'ACCEPTED'
+  | 'REJECTED'
+  | 'AWAITING_TRANSPORT'
+  | 'AWAITING_ARRIVAL'
+  | 'TRANSPORT_ASSIGNED'
+  | 'PICKED_UP'
+  | 'IN_TRANSIT'
+  | 'ARRIVED'
+  | 'UNDER_CARE'
+  | 'COMPLETED'
+  | 'CANCELLED'
+  | 'EXPIRED'
+  | 'TRANSPORT_CANCELLED'
+  | 'NO_SHOW';
+export type FacilityType =
+  | 'DISTRICT_HOSPITAL'
+  | 'HEALTH_CENTRE'
+  | 'MEDICAL_COLLEGE'
+  | 'PRIVATE_HOSPITAL'
+  | 'DIAGNOSTIC_CENTRE'
+  | 'SPECIALIST_CLINIC'
+  | 'OTHER';
+export type AvailabilityStatus = 'VERIFIED' | 'REPORTED' | 'UNKNOWN';
+export type ReferralOutcomeCategory =
+  | 'TREATMENT_PROVIDED'
+  | 'ADMITTED'
+  | 'FURTHER_REFERRAL_REQUIRED'
+  | 'DISCHARGED'
+  | 'TRANSFERRED'
+  | 'UNABLE_TO_COMPLETE'
+  | 'OTHER';
+export type TransportStatus =
+  | 'REQUESTED'
+  | 'ASSIGNED'
+  | 'ACCEPTED'
+  | 'REJECTED'
+  | 'PICKUP_CONFIRMED'
+  | 'IN_TRANSIT'
+  | 'ARRIVED'
+  | 'COMPLETED'
+  | 'CANCELLED';
+export type TransportPriority = 'ROUTINE' | 'URGENT' | 'EMERGENCY';
+export type TransportType =
+  | 'AMBULANCE_BASIC'
+  | 'AMBULANCE_ADVANCED'
+  | 'NON_EMERGENCY_VAN'
+  | 'OTHER';
 export type DiaryMood = 'BETTER' | 'SAME' | 'WORSE';
 export type VisitOutcome =
   | 'ROUTINE_CHECK'
@@ -39,6 +109,13 @@ export interface ApiResponse<T> {
   message?: string;
 }
 
+export interface Paginated<T> {
+  items: T[];
+  total: number;
+  page: number;
+  pages: number;
+}
+
 export interface User {
   id: number;
   fullName: string;
@@ -48,7 +125,48 @@ export interface User {
   isPublic?: boolean;
   isActive?: boolean;
   profileImage?: string | null;
+  facility?: FacilitySummary | null;
+  transportProvider?: string | null;
   createdAt?: string;
+}
+
+export interface FacilitySummary {
+  id: number;
+  name: string;
+  district: string;
+}
+
+export interface FacilityService {
+  id: number;
+  name: string;
+  specialty?: string;
+  isEmergency: boolean;
+  availability: AvailabilityStatus;
+  notes?: string;
+  lastUpdatedAt?: string;
+}
+
+export interface Facility {
+  id: number;
+  name: string;
+  type: FacilityType;
+  address: string;
+  district: string;
+  upazila?: string;
+  latitude?: string;
+  longitude?: string;
+  phone?: string;
+  email?: string;
+  contactPerson?: string;
+  operatingHours?: string;
+  emergencyAvailable: boolean;
+  emergencyAvailability: AvailabilityStatus;
+  acceptingReferrals: boolean;
+  referralInstructions?: string;
+  isVerified: boolean;
+  lastVerifiedAt?: string;
+  isActive: boolean;
+  services?: FacilityService[];
 }
 
 export interface PublicDoctor {
@@ -288,6 +406,7 @@ export interface Notification {
   title: string;
   body: string;
   refId?: number;
+  link?: string | null;
   isRead: boolean;
   createdAt: string;
 }
@@ -302,19 +421,91 @@ export interface LoginResponse {
   user: User;
 }
 
+export interface ReferralStatusEvent {
+  id: number;
+  fromStatus?: ReferralStatus | null;
+  toStatus: ReferralStatus;
+  actor?: User | null;
+  note?: string;
+  createdAt: string;
+}
+
+export interface ReferralOutcome {
+  id: number;
+  category: ReferralOutcomeCategory;
+  receivingClinician?: User | null;
+  department?: string;
+  clinicalSummary?: string;
+  followUpRecommendation?: string;
+  furtherReferralRequired: boolean;
+  completedAt?: string;
+}
+
 export interface Referral {
   id: number;
+  referralCode?: string;
   patient: Patient;
   referredBy: User;
   consultation?: Consultation | null;
+  sourceFacilityName?: string;
+  destinationFacility?: Facility | null;
   facilityName: string;
   facilityType?: string;
   department?: string;
+  specialty?: string;
   reason: string;
   clinicalSummary?: string;
   urgency: ReferralUrgency;
   status: ReferralStatus;
+  requestedServices?: string[];
+  transportRequired: boolean;
   outcome?: string;
+  acceptedAt?: string;
+  acceptedBy?: User | null;
+  rejectionReason?: string;
+  assignedDepartment?: string;
+  assignedClinician?: User | null;
+  arrivalInstructions?: string;
+  expectedArrivalAt?: string;
+  arrivedAt?: string;
+  arrivalConfirmedBy?: User | null;
+  handoverNotes?: string;
+  underCareAt?: string;
+  closedAt?: string;
+  cancelledAt?: string;
+  cancelReason?: string;
+  statusVersion: number;
+  statusChangedAt?: string;
+  createdAt: string;
+  updatedAt: string;
+  history?: ReferralStatusEvent[];
+  outcomeRecord?: ReferralOutcome | null;
+}
+
+export interface TransportRequest {
+  id: number;
+  transportCode?: string;
+  referral: Referral;
+  requestedBy: User;
+  assignedCoordinator?: User | null;
+  pickupLocation: string;
+  pickupArea?: string;
+  destinationFacilityName: string;
+  priority: TransportPriority;
+  transportType: TransportType;
+  specialInstructions?: string;
+  status: TransportStatus;
+  assignedAt?: string;
+  acceptedAt?: string;
+  rejectedAt?: string;
+  rejectionReason?: string;
+  pickupConfirmedAt?: string;
+  inTransitAt?: string;
+  arrivedAt?: string;
+  completedAt?: string;
+  cancelledAt?: string;
+  cancellationReason?: string;
+  statusVersion: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -515,4 +706,25 @@ export interface PatientStats {
   mrn: string;
   consultations: number;
   prescriptions: { total: number; active: number };
+}
+
+export interface FacilityStats {
+  periodDays: number;
+  facility: { id: number; name: string; district: string } | null;
+  received: { total: number; inPeriod: number; waitingReview: number; emergency: number };
+  active: number;
+  awaitingArrival: number;
+  arrived: number;
+  completedInPeriod: number;
+  rejectedInPeriod: number;
+}
+
+export interface TransportStats {
+  periodDays: number;
+  requested: number;
+  assignedToMe: number;
+  active: number;
+  completedInPeriod: number;
+  cancelledInPeriod: number;
+  emergencyOpen: number;
 }

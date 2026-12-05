@@ -44,6 +44,8 @@ export const DASHBOARD_BY_ROLE: Record<UserRole, string> = {
   PATIENT: '/patient/dashboard',
   PHARMACIST: '/pharmacist/dashboard',
   STAFF: '/admin/dashboard',
+  FACILITY_COORDINATOR: '/facility/dashboard',
+  TRANSPORT_COORDINATOR: '/transport/dashboard',
 };
 
 export function dashboardFor(role?: UserRole): string {
