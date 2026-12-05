@@ -19,7 +19,14 @@ const config: Config = {
         // Noto Sans Bengali sits after Inter rather than replacing it: Inter has
         // no Bengali glyphs, so the browser falls through per codepoint. One
         // stack serves both languages, and mixed strings render correctly.
-        sans: ['Inter', 'Noto Sans Bengali', 'system-ui', '-apple-system', 'sans-serif'],
+        // The vars come from next/font in app/layout.tsx (self-hosted files).
+        sans: [
+          'var(--font-inter)',
+          'var(--font-noto-bengali)',
+          'system-ui',
+          '-apple-system',
+          'sans-serif',
+        ],
       },
       keyframes: {
         'fade-in': {

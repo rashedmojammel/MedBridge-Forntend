@@ -10,9 +10,18 @@ export default function Providers({ children }: { children: React.ReactNode }) {
       new QueryClient({
         defaultOptions: {
           queries: {
-            staleTime: 30_000,
+            // Dashboard/list data rarely changes second-to-second. A longer
+            // stale window means route switches reuse cache instead of
+            // re-fetching, while mutations still invalidate explicitly.
+            staleTime: 60_000,
+            gcTime: 10 * 60_000,
             refetchOnWindowFocus: false,
-            retry: 1,
+            refetchOnReconnect: true,
+            retry: 2,
+            retryDelay: (attempt) => Math.min(800 * 2 ** attempt, 8_000),
+          },
+          mutations: {
+            retry: 0,
           },
         },
       }),
